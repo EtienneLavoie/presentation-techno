@@ -1,8 +1,8 @@
 ﻿using ConsoleApp1;
 
 // Commente ou décommente la ligne souhaitée pour tester l'un ou l'autre :
-// await TestMotsAsync();
-await TestImagesAsync();
+await TestMotsAsync();
+//await TestImagesAsync();
 
 // =========================================================================
 // TEST 1 : Comparaison de mots
@@ -12,7 +12,17 @@ static async Task TestMotsAsync()
     using var service = new OllamaEmbeddingService(model: "qwen3-embedding:4b");
 
     var refWord = "Chien";
-    string[] candidates = ["chien", "chein", "chat", "voiture", "Chien", "arabe"];
+    string[] candidates = ["chien", "chein", "chat", "voiture", "Chien", "Golden Retriever"];
+
+    //var refWord = "Souris";
+    //string[] candidates = ["sourire", "Clavier", "Rat", "Trackpad", "Fromage", "Souris sans fil"];
+    
+    //var refWord = "Quel est le meilleur PC ?";
+    //string[] candidates = ["Quel est le pire PC ?", "Quelle est la meilleure console de jeux ?", "Comment réparer un écran d'ordinateur cassé ?", "Quel est le meilleur film de science-fiction ?", "Configuration idéale pour un ordinateur gamer."];
+    
+
+    
+    
 
     // 1. Vecteur unique (2 560 dimensions)
     float[] queryVec = await service.EmbedAsync(refWord);
@@ -23,10 +33,29 @@ static async Task TestMotsAsync()
 
     Console.WriteLine("Phrase de référence: " + refWord);
 
+    var resultats = new List<(string Mot, float Score)>();
+
     for (int i = 0; i < candidates.Length; i++)
     {
         float score = OllamaEmbeddingService.CosineSimilarity(queryVec, candidateVecs[i]);
+        resultats.Add((candidates[i], score));
         Console.WriteLine($"Score {score:F4} -> {candidates[i]}");
+    }
+
+    AfficherOrdreResultats(resultats);
+}
+
+static void AfficherOrdreResultats(List<(string Mot, float Score)> resultats)
+{
+    var classes = resultats
+        .OrderByDescending(r => r.Score)
+        .ToList();
+
+    Console.WriteLine();
+    Console.WriteLine("=== Ordre du plus proche au moins proche ===");
+    for (int i = 0; i < classes.Count; i++)
+    {
+        Console.WriteLine($"{i + 1}. {classes[i].Mot} ({classes[i].Score:F4})");
     }
 }
 
